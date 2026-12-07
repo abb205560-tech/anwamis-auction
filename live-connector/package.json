@@ -1,0 +1,16 @@
+{
+  "name": "anwamis-tiktok-live-connector",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Unofficial public TikTok LIVE chat connector that forwards normalized comments to the Anwamis Supabase webhook.",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "tiktok-live-connector": "2.5.0"
+  }
+}
