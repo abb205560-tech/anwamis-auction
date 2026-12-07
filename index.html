@@ -1,132 +1,227 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>مزاد النواميس الإلكتروني</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#10100e;color:#f4ead2;font-family:Arial;padding:16px}
-main{max-width:650px;margin:auto}
-header{text-align:center;padding:22px}
-h1{color:#c5a66a;font-size:28px}
-.card{background:#1d1c18;border:1px solid #665333;border-radius:14px;padding:18px;margin:14px 0}
-h2{color:#c5a66a}
-input,textarea,button{width:100%;padding:14px;margin:7px 0;border-radius:9px;border:1px solid #6d5a35;font-size:16px}
-input,textarea{background:#111;color:white}
-button{background:#b99a5c;color:#17130b;font-weight:bold}
-.hidden{display:none}
-.big{text-align:center;font-size:35px;color:#d7b76e}
-.muted{color:#aaa}
-#message{color:#e8c77f}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#10100e">
+  <meta name="description" content="مزاد النواميس الإلكترون�� — منصة مزادات سعودية مباشرة">
+  <title>مزاد النواميس الإلكتروني</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root{color-scheme:dark;--bg:#10100e;--panel:#1b1a16;--panel2:#222019;--gold:#c5a66a;--gold2:#e1c47f;--line:#51452d;--text:#f4ead2;--muted:#a9a292;--red:#e57d70;--green:#94c7a2}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#37301f 0,transparent 55%),var(--bg);color:var(--text);font-family:"IBM Plex Sans Arabic",Arial,sans-serif;min-height:100vh}button,input,textarea,select{font:inherit}button{cursor:pointer}a{color:var(--gold2)}.wrap{width:min(1180px,100% - 32px);margin:auto}header{padding:25px 0 17px;text-align:center}.brand-mark{font-size:38px;color:var(--gold2);line-height:1}.brand-title{color:var(--gold2);font-size:clamp(24px,4vw,36px);margin:7px 0}.tagline{color:var(--muted)}.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0 20px;border-bottom:1px solid #ffffff15}.topbar .auth-state{color:var(--muted);font-size:14px}.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(290px,.85fr);gap:18px;padding:20px 0 44px}.stack{display:grid;gap:16px;align-content:start}.card{background:linear-gradient(145deg,#211f19,#191814);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 12px 34px #0002}.card h2,.card h3{margin:0 0 14px;color:var(--gold2)}h2{font-size:20px}h3{font-size:17px}.auth-card{max-width:570px;margin:18px auto}.tabs{display:flex;gap:8px;margin-bottom:15px}.tab{flex:1;background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:9px;padding:10px}.tab.active{color:#17130b;background:var(--gold);font-weight:700}.field{display:grid;gap:6px;margin:10px 0}.field label{font-size:14px;color:#ded2b8}.field input,.field textarea,.field select{width:100%;border:1px solid #5b4b2f;border-radius:9px;background:#11110f;color:var(--text);padding:12px 13px;outline:none}.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--gold2);box-shadow:0 0 0 3px #c5a66a20}.field textarea{min-height:86px;resize:vertical}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{border:0;border-radius:9px;background:linear-gradient(120deg,#b99a5c,#ddc27e);color:#17130b;font-weight:700;padding:11px 16px;transition:filter .2s,transform .2s}.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}.btn:disabled{opacity:.55;cursor:not-allowed;transform:none}.btn.secondary{background:#37342c;color:var(--text);border:1px solid #5c513b}.btn.danger{background:#642f29;color:#ffddd7;border:1px solid #965148}.btn.small{padding:7px 11px;font-size:13px}.w100{width:100%}.hidden{display:none!important}.muted{color:var(--muted)}.notice{padding:11px 13px;border:1px solid #665432;background:#2c2619;border-radius:9px;color:#edd291;margin:12px 0}.notice.error{border-color:#84473c;background:#301c19;color:#ffc4b9}.notice.success{border-color:#42654c;background:#19261c;color:#b5e0bf}.hero-auction{min-height:340px;display:grid;align-content:center;text-align:center;position:relative;overflow:hidden}.hero-auction:before{content:"♛";position:absolute;inset:auto auto -50px -14px;font-size:230px;color:#c5a66a0b;pointer-events:none}.auction-image{width:100%;max-height:300px;object-fit:cover;border-radius:12px;margin:8px 0 14px;border:1px solid #ffffff1a}.auction-title{font-size:clamp(23px,3vw,34px);margin:8px 0;color:var(--text)}.price-label{color:var(--muted);margin-top:16px}.price{font-size:clamp(35px,6vw,54px);font-weight:700;color:var(--gold2);line-height:1.3}.bidder-name{font-size:17px}.status-pill{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border:1px solid var(--line);border-radius:99px;color:var(--gold2);font-size:13px;margin:10px auto}.dot{width:8px;height:8px;border-radius:100%;background:var(--green)}.dot.off{background:#aaa}.auction-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.auction-tile{background:#191814;border:1px solid #403a2e;border-radius:12px;padding:14px;cursor:pointer;transition:border-color .2s}.auction-tile:hover,.auction-tile.selected{border-color:var(--gold)}.auction-tile h3{margin:0 0 5px;color:var(--text)}.tile-price{color:var(--gold2);font-weight:700}.history-row,.audit-row,.user-row{padding:11px 0;border-bottom:1px solid #ffffff12;display:flex;justify-content:space-between;gap:12px;align-items:center}.history-row:last-child,.audit-row:last-child,.user-row:last-child{border-bottom:0}.history-row .amount{color:var(--gold2);font-weight:700}.admin-tools{border-color:#927541}.admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.admin-grid>.card{margin:0}.admin-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.live-link{display:block;color:var(--gold2);margin-top:8px;overflow-wrap:anywhere}.empty{padding:16px;text-align:center;color:var(--muted)}.message{position:fixed;z-index:9;bottom:15px;left:50%;transform:translateX(-50%);width:min(520px,calc(100% - 30px));box-shadow:0 8px 30px #0008}.footer{border-top:1px solid #ffffff12;padding:18px 0 30px;text-align:center;color:#807866;font-size:13px}.section-head{display:flex;justify-content:space-between;gap:12px;align-items:center}.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.kpi{padding:12px;border-radius:10px;background:#ffffff08;text-align:center}.kpi strong{display:block;color:var(--gold2);font-size:21px}.kpi span{font-size:12px;color:var(--muted)}
+    @media(max-width:850px){.layout{grid-template-columns:1fr}.admin-grid{grid-template-columns:1fr}.hero-auction{min-height:300px}}
+    @media(max-width:520px){.wrap{width:min(100% - 22px,1180px)}header{padding-top:18px}.topbar{align-items:flex-start}.card{padding:16px;border-radius:13px}.auction-grid{grid-template-columns:1fr}.row{grid-template-columns:1fr}.topbar .auth-state{max-width:62%;font-size:12px}.kpis{gap:6px}.kpi{padding:10px 5px}.kpi strong{font-size:17px}}
+  </style>
 </head>
 <body>
-<main>
-<header>
-<div style="font-size:38px">♛</div>
-<h1>مزاد النواميس الإلكتروني</h1>
-<div>السوم لأهل السوم.. والناموس لأهله</div>
-</header>
-<div class="card" id="loginBox">
-<h2>دخول المسؤول</h2>
-<input id="email" type="email" placeholder="البريد الإلكتروني">
-<input id="password" type="password" placeholder="كلمة المرور">
-<button id="loginBtn">تسجيل الدخول</button>
-</div>
-<div id="adminBox" class="hidden">
-<div class="card">
-<button id="logoutBtn">تسجيل الخروج</button>
-</div>
-<div class="card">
-<h2>إضافة مزاد</h2>
-<input id="title" placeholder="اسم السيارة أو اللوحة">
-<textarea id="details" placeholder="تفاصيل المزاد"></textarea>
-<button id="createBtn">بدء مزاد جديد</button>
-</div>
-<div class="card">
-<h2>إضافة سومة</h2>
-<input id="bidder" placeholder="اسم السائم">
-<input id="amount" type="number" placeholder="قيمة السومة بالريال">
-<button id="bidBtn">تسجيل السومة</button>
-</div>
-</div>
-<div class="card">
-<h2 style="text-align:center">المزاد الحالي</h2>
-<div id="auctionTitle" style="text-align:center">بانتظار بدء المزاد</div>
-<div class="muted" style="text-align:center">أعلى سومة</div>
-<div class="big" id="highestBid">0 ر.س</div>
-<div style="text-align:center" id="highestBidder">—</div>
-<div id="status" style="text-align:center">لا يوجد مزاد نشط</div>
-</div>
-<div class="card">
-<h2>سجل السومات</h2>
-<div id="bidsList">لا توجد سومات</div>
-</div>
-<div id="message"></div>
-</main>
+  <div class="wrap">
+    <header><div class="brand-mark">♛</div><h1 class="brand-title">مزاد النواميس الإلكتروني</h1><div class="tagline">السوم لأهل السوم.. والناموس لأهله</div></header>
+    <div class="topbar"><div class="auth-state" id="authState">جاري التحقق من الحساب...</div><button id="logoutBtn" class="btn secondary small hidden">تسجيل الخروج</button></div>
+    <div id="authPanel" class="card auth-card">
+      <h2 id="authHeading">الدخول أو إنشاء حساب</h2>
+      <div class="tabs"><button class="tab active" id="loginTab" type="button">تسجيل الدخول</button><button class="tab" id="signupTab" type="button">إنشاء حساب</button></div>
+      <form id="authForm">
+        <div class="field hidden" id="nameField"><label for="displayName">الاسم الظاهر للمزايدات</label><input id="displayName" maxlength="60" autocomplete="name" placeholder="الاسم"></div>
+        <div class="field"><label for="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="email" required placeholder="name@example.com"></div>
+        <div class="field"><label for="password">كلمة المرور</label><input id="password" type="password" autocomplete="current-password" minlength="8" required placeholder="8 أحرف على الأقل"></div>
+        <button id="authSubmit" class="btn w100" type="submit">تسجيل الدخول</button>
+      </form>
+      <p class="muted" style="font-size:13px;margin-bottom:0">التسجيل لا يمنح صلاحية الإدارة. الصلاحيات يحددها مالك المنصة من Supabase.</p>
+    </div>
+    <main id="app" class="hidden">
+      <div class="layout">
+        <div class="stack">
+          <section class="card hero-auction" aria-live="polite">
+            <div class="muted">المزاد المختار</div><img id="heroImage" class="auction-image hidden" alt="صورة السلعة">
+            <h2 id="auctionTitle" class="auction-title">بانتظار المزادات</h2><p id="auctionDetails" class="muted"></p>
+            <div class="price-label">أعلى سومة</div><div class="price" id="highestBid">— ر.س</div><div class="bidder-name" id="highestBidder">—</div>
+            <div class="status-pill"><span id="statusDot" class="dot off"></span><span id="auctionStatus">لا يوجد مزاد نشط</span></div>
+          </section>
+          <section class="card"><div class="section-head"><h2>المزايدة</h2><span class="muted" id="bidHint">سجّل الدخول للمزايدة</span></div>
+            <form id="bidForm"><div class="row"><div class="field"><label for="bidAmount">قيمة السومة (ر.س)</label><input id="bidAmount" type="number" min="1" step="1" inputmode="numeric" required placeholder="أدخل مبلغاً أعلى"></div><div class="field" style="align-content:end"><button id="bidSubmit" class="btn w100" type="submit" disabled>تأكيد السومة</button></div></div></form>
+            <div class="muted" style="font-size:13px">تُسجّل السومة ذرياً في قاعدة البيانات، ولا يمكن اعتماد مبلغ أدنى أو مكرر.</div>
+          </section>
+          <section class="card"><div class="section-head"><h2>المزادات</h2><button class="btn secondary small" id="refreshBtn" type="button">تحديث</button></div><div id="auctionList" class="auction-grid"><div class="empty">جاري تحميل المزادات...</div></div></section>
+          <section class="card"><h2>سجل المزايدات</h2><div id="bidsList" class="muted">اختر مزاداً لعرض السجل</div></section>
+        </div>
+        <aside class="stack">
+          <section class="card"><h2>البث المباشر</h2><p class="muted">حالة تعليقات TikTok Live</p><div class="notice">غير مرتبط — لا يتم حالياً التقاط أو عرض تعليقات TikTok.</div><p class="muted" style="font-size:13px">لا توجد واجهة عامة رسمية موثقة لاستقبال تعليقات LIVE مباشرة. لن نطلب كلمة مرور TikTok أو نستخدم أدوات غير رسمية. تفاصيل خيارات الربط النظامية في README.</p><a id="liveLink" class="live-link hidden" target="_blank" rel="noopener noreferrer">فتح رابط البث</a></section>
+          <section id="accountCard" class="card"><h2>حسابك</h2><div id="accountInfo" class="muted">سجّل الدخول للمشاركة في المزاد.</div></section>
+          <section id="adminPanel" class="hidden stack">
+            <div class="card admin-tools"><h2>لوحة المسؤول</h2><div class="kpis"><div class="kpi"><strong id="statAuctions">0</strong><span>المزادات</span></div><div class="kpi"><strong id="statBids">0</strong><span>المزايدات</span></div><div class="kpi"><strong id="statUsers">0</strong><span>الحسابات</span></div></div></div>
+            <div class="card"><h3>إنشاء مزاد</h3><form id="createAuctionForm">
+              <div class="field"><label for="newTitle">اسم السلعة</label><input id="newTitle" maxlength="140" required placeholder="مثال: سيارة كلاسيكية"></div>
+              <div class="row"><div class="field"><label for="newCategory">التصنيف</label><select id="newCategory"><option value="cars">سيارات</option><option value="plates">لوحات</option><option value="other">أخرى</option></select></div><div class="field"><label for="newPrice">سعر الافتتاح (ر.س)</label><input id="newPrice" type="number" min="1" step="1" required value="100"></div></div>
+              <div class="field"><label for="newImage">رابط الصورة (اختياري)</label><input id="newImage" type="url" placeholder="https://..."></div><div class="field"><label for="newDetails">التفاصيل</label><textarea id="newDetails" maxlength="4000" placeholder="المواصفات والشروط..."></textarea></div>
+              <button class="btn w100" type="submit">إنشاء المزاد</button></form></div>
+            <div class="card"><h3>إدارة المزاد المحدد</h3><div id="adminSelectedName" class="muted">اختر مزاداً من القائمة</div><div class="admin-actions"><button class="btn secondary small" data-status="open" type="button">بدء / استئناف</button><button class="btn secondary small" data-status="paused" type="button">إيقاف مؤقت</button><button class="btn danger small" data-status="ended" type="button">إنهاء وتحديد الفائز</button></div></div>
+            <div class="card"><h3>إدارة الحسابات</h3><div id="usersList" class="muted">جاري التحميل...</div></div>
+            <div class="card"><h3>رابط البث (اختياري)</h3><form id="settingsForm"><div class="field"><label for="settingLiveUrl">رابط بث TikTok</label><input id="settingLiveUrl" type="url" placeholder="https://www.tiktok.com/@.../live"></div><button class="btn secondary w100" type="submit">حفظ الرابط</button></form><p class="muted" style="font-size:12px">حفظ الرابط لا يفعّل قراءة التعليقات.</p></div>
+            <div class="card"><h3>سجل العمليات</h3><div id="auditList" class="muted">جاري تحميل السجل...</div></div>
+          </section>
+        </aside>
+      </div>
+    </main>
+    <div id="globalMessage" class="message hidden" role="status" aria-live="polite"></div>
+    <footer class="footer">مزاد النواميس الإلكتروني © <span id="year"></span></footer>
+  </div>
 <script>
-const URL="https://wjpxcttpldxxddaeitqw.supabase.co";
-const KEY="sb_publishable_SyJ8SuraGFlx0nycyAf8Xg_3Y-87Vhn";
-const db=window.supabase.createClient(URL,KEY);
-let auction=null;
-const $=id=>document.getElementById(id);
-const say=m=>$("message").textContent=m;
-async function session(){
- const {data}=await db.auth.getSession();
- const ok=!!data.session;
- $("loginBox").classList.toggle("hidden",ok);
- $("adminBox").classList.toggle("hidden",!ok);
-}
-async function refresh(){
- const {data,error}=await db.from("nawamis_auctions").select("*").order("created_at",{ascending:false}).limit(1);
- if(error){say(error.message);return}
- auction=data?.[0]||null;
- if(!auction){$("auctionTitle").textContent="بانتظار بدء المزاد";return}
- $("auctionTitle").textContent=auction.title;
- $("highestBid").textContent=Number(auction.highest_bid||0).toLocaleString("en-US")+" ر.س";
- $("highestBidder").textContent=auction.highest_bidder||"—";
- $("status").textContent=auction.status||"مفتوح";
- const {data:bids,error:e}=await db.from("nawamis_bids").select("*").eq("auction_id",auction.id).order("created_at",{ascending:false}).limit(30);
- if(e){say(e.message);return}
- $("bidsList").innerHTML="";
- (bids||[]).forEach(b=>{
-  const d=document.createElement("div");
-  d.textContent=b.bidder+" — "+Number(b.amount).toLocaleString("en-US")+" ر.س";
-  $("bidsList").appendChild(d);
- });
-}
-$("loginBtn").onclick=async()=>{
- const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
- if(error){say(error.message);return}
- await session();say("تم تسجيل الدخول");
-};
-$("logoutBtn").onclick=async()=>{await db.auth.signOut();await session()};
-$("createBtn").onclick=async()=>{
- const title=$("title").value.trim();
- if(!title){say("اكتب اسم المزاد");return}
- const {error}=await db.from("nawamis_auctions").insert({title,details:$("details").value,highest_bid:0,highest_bidder:"",status:"open"});
- if(error){say(error.message);return}
- $("title").value="";$("details").value="";await refresh();say("تم بدء المزاد");
-};
-$("bidBtn").onclick=async()=>{
- if(!auction){say("ابدأ مزاداً أولاً");return}
- const bidder=$("bidder").value.trim(),amount=Number($("amount").value);
- if(!bidder||amount<=Number(auction.highest_bid||0)){say("أدخل سومة أعلى من الحالية");return}
- const {error}=await db.from("nawamis_bids").insert({auction_id:auction.id,bidder,amount});
- if(error){say(error.message);return}
- const {error:e}=await db.from("nawamis_auctions").update({highest_bid:amount,highest_bidder:bidder}).eq("id",auction.id);
- if(e){say(e.message);return}
- $("amount").value="";await refresh();say("تم تسجيل السومة");
-};
-db.auth.onAuthStateChange(()=>session());
-db.channel("nawamis-live")
-.on("postgres_changes",{event:"*",schema:"public",table:"nawamis_auctions"},refresh)
-.on("postgres_changes",{event:"*",schema:"public",table:"nawamis_bids"},refresh)
-.subscribe();
-session();refresh();
+(() => {
+  'use strict';
+  const SUPABASE_URL = 'https://wjpxcttpldxxddaeitqw.supabase.co';
+  // Publishable/anon key is intended for browser use. Database protection is enforced by RLS.
+  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_SyJ8SuraGFlx0nycyAf8Xg_3Y-87Vhn';
+  const $ = (id) => document.getElementById(id);
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  let user = null, isAdmin = false, selectedAuction = null, auctions = [], refreshTimer = null;
+  let authMode = 'login', channel = null, messageTimer;
+  const currency = (n) => `${Number(n || 0).toLocaleString('ar-SA')} ر.س`;
+  const escapeText = (node, text) => { node.textContent = text == null ? '' : String(text); };
+  function notify(text, type = '') {
+    const el = $('globalMessage'); el.textContent = text; el.className = `message notice ${type}`;
+    clearTimeout(messageTimer); messageTimer = setTimeout(() => el.classList.add('hidden'), 5000);
+  }
+  function setBusy(button, busy, label) { button.disabled = busy; if (label) button.textContent = busy ? 'جارٍ التنفيذ...' : label; }
+  function setAuthMode(mode) {
+    authMode = mode; const signup = mode === 'signup';
+    $('loginTab').classList.toggle('active', !signup); $('signupTab').classList.toggle('active', signup);
+    $('nameField').classList.toggle('hidden', !signup); $('authHeading').textContent = signup ? 'إنشاء حساب مشارك' : 'تسجيل الدخول';
+    $('authSubmit').textContent = signup ? 'إنشاء الحساب' : 'تسجيل الدخول'; $('password').autocomplete = signup ? 'new-password' : 'current-password';
+  }
+  function showSession() {
+    const signedIn = !!user;
+    $('authPanel').classList.toggle('hidden', signedIn); $('app').classList.toggle('hidden', !signedIn);
+    $('logoutBtn').classList.toggle('hidden', !signedIn);
+    $('authState').textContent = signedIn ? `مرحباً ${user.email || ''}${isAdmin ? ' — مسؤول' : ''}` : 'تصفّح المزادات وسجّل الدخول للمشاركة';
+    $('adminPanel').classList.toggle('hidden', !isAdmin);
+    $('accountInfo').textContent = signedIn ? (isAdmin ? 'لديك صلاحيات مسؤول المنصة.' : 'حساب مشارك. لا تملك صلاحيات إدارة.') : 'سجّل الدخول للمشاركة في المزاد.';
+    $('bidSubmit').disabled = !signedIn || !selectedAuction || selectedAuction.status !== 'open';
+    $('bidHint').textContent = !signedIn ? 'سجّل الدخول للمزايدة' : selectedAuction?.status === 'open' ? 'المزايدة متاحة الآن' : 'لا توجد مزايدة متاحة';
+  }
+  async function loadRole() {
+    isAdmin = false; if (!user) return;
+    const { data, error } = await db.from('user_roles').select('role').eq('user_id', user.id).eq('role', 'admin').maybeSingle();
+    if (error) console.warn('Role lookup:', error.message); else isAdmin = !!data;
+  }
+  function showCurrentAuction() {
+    const a = selectedAuction;
+    if (!a) {
+      $('auctionTitle').textContent = auctions.length ? 'اختر مزاداً من القائمة' : 'بانتظار المزادات';
+      $('auctionDetails').textContent = ''; $('highestBid').textContent = '— ر.س'; $('highestBidder').textContent = '—'; $('auctionStatus').textContent = 'لا يوجد مزاد نشط'; $('statusDot').classList.add('off'); $('heroImage').classList.add('hidden'); $('bidsList').textContent = 'اختر مزاداً لعرض السجل';
+    } else {
+      escapeText($('auctionTitle'), a.title); escapeText($('auctionDetails'), a.details || ''); $('highestBid').textContent = currency(a.current_bid || a.starting_price);
+      $('highestBidder').textContent = a.highest_bidder_name ? `صاحب أعلى سومة: ${a.highest_bidder_name}` : 'لا توجد مزايدات بعد';
+      $('auctionStatus').textContent = ({draft:'مسودة',open:'مفتوح للمزايدة',paused:'متوقف مؤقتاً',ended:'انتهى'})[a.status] || a.status;
+      $('statusDot').classList.toggle('off', a.status !== 'open'); $('heroImage').classList.toggle('hidden', !a.image_url);
+      if (a.image_url) { $('heroImage').src = a.image_url; $('heroImage').onerror = () => $('heroImage').classList.add('hidden'); }
+    }
+    $('adminSelectedName').textContent = isAdmin && a ? `${a.title} — ${a.status}` : isAdmin ? 'اختر مزاداً من القائمة' : '';
+    showSession(); renderAuctionList();
+  }
+  function renderAuctionList() {
+    const root = $('auctionList'); root.replaceChildren();
+    if (!auctions.length) { root.innerHTML = '<div class="empty" style="grid-column:1/-1">لا توجد مزادات حالياً.</div>'; return; }
+    auctions.forEach((a) => {
+      const tile = document.createElement('button'); tile.type = 'button'; tile.className = `auction-tile${selectedAuction?.id === a.id ? ' selected' : ''}`;
+      tile.setAttribute('aria-label', `اختيار المزاد ${a.title}`);
+      const title = document.createElement('h3'); title.textContent = a.title;
+      const detail = document.createElement('div'); detail.className = 'muted'; detail.textContent = `${({cars:'سيارات',plates:'لوحات',other:'أخرى'})[a.category] || a.category} · ${{open:'مفتوح',paused:'متوقف',ended:'منتهٍ',draft:'مسودة'}[a.status] || a.status}`;
+      const price = document.createElement('div'); price.className = 'tile-price'; price.textContent = currency(a.current_bid || a.starting_price);
+      tile.append(title, detail, price); tile.addEventListener('click', () => selectAuction(a.id)); root.appendChild(tile);
+    });
+  }
+  async function loadAuctions(preferId) {
+    const { data, error } = await db.from('auctions').select('*').neq('status', 'draft').order('created_at', { ascending: false }).limit(100);
+    if (error) { notify(`تعذّر تحميل المزادات: ${error.message}`, 'error'); return; }
+    auctions = data || [];
+    const wanted = preferId || selectedAuction?.id;
+    selectedAuction = auctions.find((a) => a.id === wanted) || auctions.find((a) => a.status === 'open') || auctions[0] || null;
+    showCurrentAuction();
+    if (selectedAuction) await loadBids(); else $('bidsList').textContent = 'لا توجد مزايدات حتى الآن';
+    if (isAdmin) loadStats();
+  }
+  async function selectAuction(id) { selectedAuction = auctions.find((a) => a.id === id) || null; showCurrentAuction(); await loadBids(); }
+  async function loadBids() {
+    const root = $('bidsList'); root.replaceChildren(); if (!selectedAuction) { root.textContent = 'اختر مزاداً لعرض السجل'; return; }
+    const { data, error } = await db.from('bids').select('id,bidder_name,amount,created_at').eq('auction_id', selectedAuction.id).order('created_at', { ascending: false }).limit(50);
+    if (error) { root.textContent = `تعذّر تحميل السجل: ${error.message}`; return; }
+    if (!data?.length) { root.textContent = 'لا توجد مزايدات حتى الآن'; return; }
+    data.forEach((bid) => {
+      const row = document.createElement('div'); row.className = 'history-row'; const who = document.createElement('span'); who.textContent = bid.bidder_name;
+      const amount = document.createElement('span'); amount.className = 'amount'; amount.textContent = currency(bid.amount);
+      const time = document.createElement('small'); time.className = 'muted'; time.textContent = new Date(bid.created_at).toLocaleString('ar-SA');
+      const left = document.createElement('span'); left.append(who, document.createElement('br'), time); row.append(left, amount); root.appendChild(row);
+    });
+  }
+  async function loadStats() {
+    const [a, b, p] = await Promise.all([db.from('auctions').select('id', {count:'exact',head:true}), db.from('bids').select('id', {count:'exact',head:true}), db.from('profiles').select('id', {count:'exact',head:true})]);
+    $('statAuctions').textContent = a.count ?? '—'; $('statBids').textContent = b.count ?? '—'; $('statUsers').textContent = p.count ?? '—';
+    await Promise.all([loadUsers(), loadAudit(), loadSettings()]);
+  }
+  async function loadUsers() {
+    const root = $('usersList'); root.replaceChildren(); const {data,error} = await db.from('profiles').select('id,display_name,suspended,created_at').order('created_at',{ascending:false}).limit(100);
+    if(error){root.textContent=`تعذّر تحميل الحسابات: ${error.message}`;return;} if(!data?.length){root.textContent='لا توجد حسابات.';return;}
+    data.forEach((p)=>{const row=document.createElement('div');row.className='user-row';const label=document.createElement('span');label.textContent=`${p.display_name || 'مشارك'}${p.suspended?' — موقوف':''}`;const btn=document.createElement('button');btn.type='button';btn.className=`btn small ${p.suspended?'secondary':'danger'}`;btn.textContent=p.suspended?'إلغاء الإيقاف':'إيقاف';btn.disabled=p.id===user.id;btn.addEventListener('click',()=>setSuspension(p.id,!p.suspended));row.append(label,btn);root.appendChild(row);});
+  }
+  async function setSuspension(id, suspended) {
+    const {error}=await db.from('profiles').update({suspended}).eq('id',id);if(error){notify(`تعذّر تحديث الحساب: ${error.message}`,'error');return;}notify(suspended?'تم إيقاف الحساب':'تم إلغاء الإيقاف','success');await loadUsers();
+  }
+  async function loadAudit() {
+    const root=$('auditList');root.replaceChildren();const {data,error}=await db.from('audit_logs').select('id,action,entity_type,details,created_at').order('created_at',{ascending:false}).limit(40);
+    if(error){root.textContent=`تعذّر تحميل السجل: ${error.message}`;return;}if(!data?.length){root.textContent='لا توجد عمليات مسجلة.';return;}
+    data.forEach((item)=>{const row=document.createElement('div');row.className='audit-row';const label=document.createElement('span');label.textContent=`${item.action} · ${item.entity_type}`;const time=document.createElement('small');time.className='muted';time.textContent=new Date(item.created_at).toLocaleString('ar-SA');row.append(label,time);root.appendChild(row);});
+  }
+  async function loadSettings() {
+    const {data,error}=await db.from('platform_settings').select('value').eq('key','tiktok_live_url').maybeSingle();
+    if(error){console.warn('Settings:',error.message);return;} const url=data?.value || ''; $('settingLiveUrl').value=url; const link=$('liveLink');
+    if(url){try{const parsed=new URL(url);if(parsed.protocol==='https:'){link.href=parsed.href;link.classList.remove('hidden');}else link.classList.add('hidden');}catch{link.classList.add('hidden');}}else link.classList.add('hidden');
+  }
+  async function setSession(session) {
+    user = session?.user || null; await loadRole(); showSession();
+    if (user) { $('authPanel').classList.add('hidden'); $('app').classList.remove('hidden'); await loadAuctions(); if (isAdmin) await loadStats(); }
+    else { $('authPanel').classList.remove('hidden'); $('app').classList.add('hidden'); isAdmin=false; }
+  }
+  $('loginTab').addEventListener('click',()=>setAuthMode('login')); $('signupTab').addEventListener('click',()=>setAuthMode('signup'));
+  $('authForm').addEventListener('submit',async(e)=>{
+    e.preventDefault(); const btn=$('authSubmit');setBusy(btn,true,authMode==='signup'?'إنشاء الحساب':'تسجيل الدخول');
+    try {
+      const email=$('email').value.trim(),password=$('password').value;
+      if(authMode==='signup'){
+        const name=$('displayName').value.trim();if(!name){notify('أدخل الاسم الظاهر للمزايدات.','error');return;}
+        const {data,error}=await db.auth.signUp({email,password,options:{data:{display_name:name}}});if(error)throw error;
+        if(data.session){await setSession(data.session);notify('تم إنشاء الحساب وتسجيل الدخول.','success');}else notify('تم إنشاء الحساب. تحقق من بريدك الإلكتروني لتأكيده قبل تسجيل الدخول.','success');
+      } else {const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;await setSession(data.session);notify('تم تسجيل الدخول.','success');}
+    } catch(err){notify(err.message || 'تعذّر إكمال العملية.','error');} finally {setBusy(btn,false,authMode==='signup'?'إنشاء الحساب':'تسجيل الدخول');}
+  });
+  $('logoutBtn').addEventListener('click',async()=>{const {error}=await db.auth.signOut();if(error){notify(error.message,'error');return;}await setSession(null);notify('تم تسجيل الخروج.','success');});
+  $('bidForm').addEventListener('submit',async(e)=>{
+    e.preventDefault();if(!user||!selectedAuction)return;const amount=Number($('bidAmount').value);if(!Number.isFinite(amount)||amount<=0){notify('أدخل مبلغاً صحيحاً.','error');return;}
+    const btn=$('bidSubmit');setBusy(btn,true,'تأكيد السومة');try{const {error}=await db.rpc('place_bid',{p_auction_id:selectedAuction.id,p_amount:amount});if(error)throw error;$('bidAmount').value='';notify('تم تسجيل السومة.','success');await loadAuctions(selectedAuction.id);}catch(err){notify(err.message||'تعذّر تسجيل السومة.','error');}finally{showSession();}
+  });
+  $('createAuctionForm').addEventListener('submit',async(e)=>{
+    e.preventDefault();if(!isAdmin)return;const title=$('newTitle').value.trim(),price=Number($('newPrice').value),image=$('newImage').value.trim();if(!title||!Number.isFinite(price)||price<=0){notify('تحقق من الاسم وسعر الافتتاح.','error');return;}
+    const {data,error}=await db.from('auctions').insert({title,category:$('newCategory').value,details:$('newDetails').value.trim(),image_url:image||null,starting_price:price,current_bid:price,status:'open',created_by:user.id}).select().single();
+    if(error){notify(`تعذّر إنشاء المزاد: ${error.message}`,'error');return;}e.target.reset();$('newPrice').value='100';notify('تم إنشاء المزاد وبدء المزايدة.','success');await loadAuctions(data.id);
+  });
+  document.querySelectorAll('[data-status]').forEach((btn)=>btn.addEventListener('click',async()=>{
+    if(!isAdmin||!selectedAuction){notify('اختر مزاداً أولاً.','error');return;}const status=btn.dataset.status;const patch={status};if(status==='ended')patch.ended_at=new Date().toISOString();
+    const {error}=await db.from('auctions').update(patch).eq('id',selectedAuction.id);if(error){notify(`تعذّر تحديث حالة المزاد: ${error.message}`,'error');return;}notify('تم تحديث حالة المزاد.','success');await loadAuctions(selectedAuction.id);
+  }));
+  $('settingsForm').addEventListener('submit',async(e)=>{
+    e.preventDefault();if(!isAdmin)return;const value=$('settingLiveUrl').value.trim();if(value){try{if(new URL(value).protocol!=='https:')throw new Error();}catch{notify('أدخل رابط HTTPS صالحاً.','error');return;}}
+    const {error}=await db.from('platform_settings').upsert({key:'tiktok_live_url',value,updated_by:user.id},{onConflict:'key'});if(error){notify(`تعذّر حفظ الإعداد: ${error.message}`,'error');return;}await loadSettings();notify('تم حفظ الرابط. هذا لا يفعّل قراءة التعليقات.','success');
+  });
+  $('refreshBtn').addEventListener('click',()=>loadAuctions());
+  $('year').textContent=new Date().getFullYear();
+  db.auth.onAuthStateChange((_event,session)=>{clearTimeout(refreshTimer);refreshTimer=setTimeout(()=>setSession(session),0);});
+  channel=db.channel('nawamis-live').on('postgres_changes',{event:'*',schema:'public',table:'auctions'},()=>loadAuctions()).on('postgres_changes',{event:'*',schema:'public',table:'bids'},()=>loadAuctions()).subscribe((status)=>{if(status==='CHANNEL_ERROR')console.warn('Realtime connection failed. Use the refresh button to reload.');});
+  db.auth.getSession().then(({data,error})=>{if(error)notify(`تعذّر التحقق من الجلسة: ${error.message}`,'error');setSession(data?.session||null);});
+  window.addEventListener('beforeunload',()=>{if(channel)db.removeChannel(channel);});
+})();
 </script>
 </body>
 </html>
