@@ -1,0 +1,5 @@
+# This endpoint authenticates requests using its own HMAC signature validation.
+# Disable Supabase's gateway JWT check so the connector can call it without a user JWT.
+# The function must still validate x-webhook-signature before parsing or persisting any payload.
+[functions.tiktok-live-webhook]
+verify_jwt = false
