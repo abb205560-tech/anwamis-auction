@@ -83,21 +83,6 @@ function optionalString(value: unknown, field: string, maxLength: number): strin
   return result || null;
 }
 
-function normalizeDigits(value: string): string {
-  return value
-    .replace(/[٠-٩]/g, (digit) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)))
-    .replace(/[۰-۹]/g, (digit) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)));
-}
-
-function extractBid(text: string): number | null {
-  const normalized = normalizeDigits(text).replace(/[٬,]/g, '').replace(/٫/g, '.');
-  const matches = [...normalized.matchAll(/(?:^|\s)(\d{2,12}(?:\.\d{1,2})?)(?=\s|$|ر|ريال|﷼)/g)];
-  // Ambiguous messages remain comments and are not converted into bid requests.
-  if (matches.length !== 1) return null;
-  const amount = Number(matches[0][1]);
-  return Number.isFinite(amount) && amount > 0 ? amount : null;
-}
-
 Deno.serve(async (request: Request) => {
   if (request.method !== 'POST') return respond({ error: 'Method not allowed' }, 405);
   if (!(request.headers.get('content-type') || '').toLowerCase().includes('application/json')) {
@@ -120,7 +105,7 @@ Deno.serve(async (request: Request) => {
     return respond({ error: 'Could not read request body' }, 400);
   }
 
-  // Check HMAC over the exact request bytes, before UTF-8 decoding or JSON parsing.
+  // Validate signature on exact raw bytes before decoding or parsing JSON.
   const signature = (request.headers.get('x-webhook-signature') || '').replace(/^sha256=/i, '').toLowerCase();
   if (!/^[a-f0-9]{64}$/.test(signature)) return respond({ error: 'Invalid signature' }, 401);
   let expected: string;
@@ -176,31 +161,35 @@ Deno.serve(async (request: Request) => {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
-  // A single Postgres RPC transaction stores the event and any parsed bid request.
-  // Retried and concurrent deliveries are idempotent on provider_event_id/event_id.
-  const { data, error } = await db.rpc('ingest_tiktok_live_event', {
-    p_provider_event_id: providerEventId,
-    p_live_id: liveId,
-    p_commenter_id: commenterId,
-    p_username: username,
-    p_avatar_url: avatarUrl,
-    p_comment_text: comment,
-    p_bid_amount: extractBid(comment),
-  });
+  try {
+    const { data, error } = await db.rpc('ingest_tiktok_live_event', {
+      p_provider_event_id: providerEventId,
+      p_live_id: liveId,
+      p_commenter_id: commenterId,
+      p_username: username,
+      p_avatar_url: avatarUrl,
+      p_comment_text: comment,
+      // Retained for backward-compatible RPC signature. The DB reparses its canonical event.
+      p_bid_amount: null,
+    });
 
-  if (error) {
-    console.error('Atomic event ingestion failed', error.code);
-    // 503 encourages provider retry; the DB transaction rolled back all writes.
-    return respond({ error: 'Could not persist event; retry is safe', code: error.code }, 503);
-  }
-  if (!isObject(data) || typeof data.event_id !== 'string' || typeof data.duplicate !== 'boolean') {
-    console.error('Atomic event ingestion returned an unexpected result');
-    return respond({ error: 'Unexpected ingestion response' }, 500);
-  }
+    if (error) {
+      console.error('Atomic event ingestion failed', error.code);
+      return respond({ error: 'Could not persist event; retry is safe', code: error.code }, 503);
+    }
+    if (!isObject(data) || typeof data.event_id !== 'string' || typeof data.duplicate !== 'boolean') {
+      console.error('Atomic event ingestion returned an unexpected result');
+      return respond({ error: 'Unexpected ingestion response' }, 500);
+    }
 
-  return respond({
-    accepted: true,
-    duplicate: data.duplicate,
-    bid_request: data.bid_request === true,
-  });
+    return respond({
+      accepted: true,
+      duplicate: data.duplicate,
+      bid_request: data.bid_request === true,
+    });
+  } catch {
+    // Network/transport failures are retryable. The RPC transaction is atomic.
+    console.error('Atomic event ingestion transport failure');
+    return respond({ error: 'Temporary ingestion failure; retry is safe' }, 503);
+  }
 });
