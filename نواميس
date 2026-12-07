@@ -1,0 +1,158 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مزاد النواميس الإلكتروني</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10100e;color:#f4ead2;font-family:Arial,sans-serif;padding:16px}
+main{max-width:650px;margin:auto}
+header{text-align:center;padding:22px}
+h1{color:#c5a66a;font-size:28px}
+.sub,.muted{color:#aaa}
+.card{background:#1d1c18;border:1px solid #665333;border-radius:14px;padding:18px;margin:14px 0}
+h2{color:#c5a66a;font-size:19px}
+input,textarea,button{width:100%;padding:14px;margin:7px 0;border-radius:9px;border:1px solid #6d5a35;font-size:16px}
+input,textarea{background:#111;color:white}
+button{background:#b99a5c;color:#17130b;font-weight:bold;cursor:pointer}
+.secondary{background:#333;color:white}
+.big{font-size:35px;color:#d7b76e;font-weight:bold;text-align:center}
+.hidden{display:none}
+.bidrow{padding:10px;border-bottom:1px solid #39352d}
+#message{padding:10px;color:#e8c77f}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div style="font-size:38px">♛</div>
+<h1>مزاد النواميس الإلكتروني</h1>
+<div class="sub">السوم لأهل السوم.. والناموس لأهله</div>
+</header>
+
+<div class="card" id="loginBox">
+<h2>دخول المسؤول</h2>
+<input id="email" type="email" placeholder="البريد الإلكتروني">
+<input id="password" type="password" placeholder="كلمة المرور">
+<button id="loginBtn">تسجيل الدخول</button>
+</div>
+
+<div id="adminBox" class="hidden">
+<div class="card">
+<button class="secondary" id="logoutBtn">تسجيل الخروج</button>
+</div>
+<div class="card">
+<h2>إضافة مزاد جديد</h2>
+<input id="title" placeholder="اسم السيارة أو اللوحة">
+<textarea id="details" placeholder="تفاصيل المزاد"></textarea>
+<button id="createBtn">بدء مزاد جديد</button>
+</div>
+<div class="card">
+<h2>إضافة سومة</h2>
+<input id="bidder" placeholder="اسم السائم">
+<input id="amount" type="number" min="1" placeholder="قيمة السومة بالريال">
+<button id="bidBtn">تسجيل السومة</button>
+</div>
+</div>
+
+<div class="card">
+<h2 style="text-align:center">المزاد الحالي</h2>
+<div id="auctionTitle" style="text-align:center;font-size:22px">بانتظار بدء المزاد</div>
+<p id="auctionDetails" class="muted" style="text-align:center"></p>
+<div class="muted" style="text-align:center">أعلى سومة</div>
+<div class="big" id="highestBid">0 ر.س</div>
+<div style="text-align:center">صاحب السومة: <b id="highestBidder">—</b></div>
+<div style="text-align:center;margin-top:12px">الحالة: <span id="status">لا يوجد مزاد نشط</span></div>
+</div>
+
+<div class="card">
+<h2>سجل السومات</h2>
+<div id="bidsList" class="muted">لا توجد سومات حتى الآن</div>
+</div>
+<div id="message"></div>
+<footer style="text-align:center;color:#8f846d;padding:20px">مزاد النواميس الإلكتروني ©</footer>
+</main>
+
+<script>
+const URL="https://wjpxcttpldxxddaeitqw.supabase.co";
+const KEY="sb_publishable_SyJ8SuraGFlx0nycyAf8Xg_3Y-87Vhn";
+const db=window.supabase.createClient(URL,KEY);
+let auction=null,channel=null;
+const $=id=>document.getElementById(id);
+const say=m=>$("message").textContent=m;
+
+async function session(){
+ const {data}=await db.auth.getSession();
+ const ok=!!data.session;
+ $("loginBox").classList.toggle("hidden",ok);
+ $("adminBox").classList.toggle("hidden",!ok);
+}
+async function refresh(){
+ const {data,error}=await db.from("nawamis_auctions").select("*").order("created_at",{ascending:false}).limit(1);
+ if(error){say(error.message);return}
+ auction=data?.[0]||null;
+ if(!auction){
+  $("auctionTitle").textContent="بانتظار بدء المزاد";
+  $("auctionDetails").textContent="";
+  $("highestBid").textContent="0 ر.س";
+  $("highestBidder").textContent="—";
+  $("status").textContent="لا يوجد مزاد نشط";
+  $("bidsList").textContent="لا توجد سومات";
+  return;
+ }
+ $("auctionTitle").textContent=auction.title||"مزاد";
+ $("auctionDetails").textContent=auction.details||"";
+ $("highestBid").textContent=Number(auction.highest_bid||0).toLocaleString("en-US")+" ر.س";
+ $("highestBidder").textContent=auction.highest_bidder||"—";
+ $("status").textContent=auction.status||"مفتوح";
+ const {data:bids,error:e}=await db.from("nawamis_bids").select("*").eq("auction_id",auction.id).order("created_at",{ascending:false}).limit(30);
+ if(e){say(e.message);return}
+ $("bidsList").innerHTML="";
+ if(!bids?.length){$("bidsList").textContent="لا توجد سومات";return}
+ bids.forEach(b=>{
+  const d=document.createElement("div");d.className="bidrow";
+  d.textContent=b.bidder+" — "+Number(b.amount).toLocaleString("en-US")+" ر.س";
+  $("bidsList").appendChild(d);
+ });
+}
+$("loginBtn").onclick=async()=>{
+ say("جارٍ الدخول...");
+ const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
+ if(error){say("تعذر الدخول: "+error.message);return}
+ await session();say("تم تسجيل الدخول");
+};
+$("logoutBtn").onclick=async()=>{
+ await db.auth.signOut();await session();say("تم تسجيل الخروج");
+};
+$("createBtn").onclick=async()=>{
+ const title=$("title").value.trim();
+ if(!title){say("اكتب اسم المزاد");return}
+ const {data,error}=await db.from("nawamis_auctions").insert({
+  title,details:$("details").value.trim(),highest_bid:0,highest_bidder:"",status:"open"
+ }).select().single();
+ if(error){say("تعذر إنشاء المزاد: "+error.message);return}
+ auction=data;$("title").value="";$("details").value="";
+ await refresh();say("تم بدء المزاد");
+};
+$("bidBtn").onclick=async()=>{
+ if(!auction){say("ابدأ مزاداً أولاً");return}
+ const bidder=$("bidder").value.trim(),amount=Number($("amount").value);
+ if(!bidder||!Number.isFinite(amount)||amount<=Number(auction.highest_bid||0)){say("أدخل اسم السائم ومبلغاً أعلى من السومة الحالية");return}
+ const {error:e}=await db.from("nawamis_bids").insert({auction_id:auction.id,bidder,amount});
+ if(e){say("تعذر تسجيل السومة: "+e.message);return}
+ const {error}=await db.from("nawamis_auctions").update({highest_bid:amount,highest_bidder:bidder}).eq("id",auction.id);
+ if(error){say("تعذر تحديث أعلى سومة: "+error.message);return}
+ $("amount").value="";await refresh();say("تم تسجيل السومة");
+};
+db.auth.onAuthStateChange(()=>session());
+channel=db.channel("nawamis-live")
+ .on("postgres_changes",{event:"*",schema:"public",table:"nawamis_auctions"},refresh)
+ .on("postgres_changes",{event:"*",schema:"public",table:"nawamis_bids"},refresh)
+ .subscribe();
+session();refresh();
+</script>
+</body>
+</html>
