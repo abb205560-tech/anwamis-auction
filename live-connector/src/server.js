@@ -48,6 +48,7 @@ async function sendToWebhook(event) {
     live_id: event.live_id,
     commenter_id: event.commenter_id,
     username: event.username,
+    display_name: event.display_name,
     avatar_url: event.avatar_url,
     comment: event.comment,
   });
