@@ -1,0 +1,90 @@
+name: مراقبة بث النواميس وتشغيل الموصل تلقائياً
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: nawamis-live-monitor
+  cancel-in-progress: true
+
+jobs:
+  detect-live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: جلب ملفات المشروع
+        uses: actions/checkout@v4
+
+      - name: إعداد Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: تثبيت موصل تيك توك
+        working-directory: live-connector
+        run: npm install --omit=dev --no-audit --no-fund
+
+      - name: فحص حالة البث
+        id: live
+        working-directory: live-connector
+        env:
+          TIKTOK_USERNAME: al_nawamis
+        run: |
+          node --input-type=module <<'NODE'
+          import { TikTokLiveConnection } from 'tiktok-live-connector';
+          const username = process.env.TIKTOK_USERNAME;
+          const connection = new TikTokLiveConnection(username);
+          try {
+            const live = await connection.fetchIsLive();
+            console.log(`BROADCAST_LIVE=${live ? 'true' : 'false'}`);
+            if (live) {
+              await import('node:fs').then(({ appendFileSync }) =>
+                appendFileSync(process.env.GITHUB_OUTPUT, 'live=true\\n'));
+            } else {
+              await import('node:fs').then(({ appendFileSync }) =>
+                appendFileSync(process.env.GITHUB_OUTPUT, 'live=false\\n'));
+            }
+          } catch (error) {
+            console.error('تعذر التحقق من حالة البث:', error.message);
+            process.exit(1);
+          }
+          NODE
+
+      - name: تشغيل استقبال التعليقات إذا كان البث مباشراً
+        if: steps.live.outputs.live == 'true'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const workflow_id = 'run-tiktok-live-connector.yml';
+            const runs = await github.rest.actions.listWorkflowRuns({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              workflow_id,
+              status: 'in_progress',
+              per_page: 20
+            });
+            const queued = await github.rest.actions.listWorkflowRuns({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              workflow_id,
+              status: 'queued',
+              per_page: 20
+            });
+            if (runs.data.workflow_runs.length || queued.data.workflow_runs.length) {
+              core.info('موصل استقبال التعليقات يعمل بالفعل أو في قائمة الانتظار.');
+              return;
+            }
+            await github.rest.actions.createWorkflowDispatch({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              workflow_id,
+              ref: 'main',
+              inputs: { tiktok_username: 'al_nawamis' }
+            });
+            core.info('تم طلب تشغيل موصل استقبال تعليقات البث تلقائياً.');
