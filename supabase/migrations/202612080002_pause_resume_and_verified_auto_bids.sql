@@ -78,6 +78,7 @@ declare
   account public.profiles%rowtype;
   item public.auctions%rowtype;
   target_auction uuid;
+  already_approved boolean := false;
 begin
   if p_provider_event_id is null or length(trim(p_provider_event_id)) not between 1 and 256 then
     raise exception 'Invalid provider event ID' using errcode = '22023';
@@ -151,28 +152,38 @@ begin
   -- Kept in the RPC signature for compatibility with the deployed Edge Function;
   -- parsed_amount intentionally comes from the canonical database comment instead.
   if parsed_amount is not null then
-    -- Auto-accept only a TikTok handle already verified and linked by an admin.
-    select * into link_row
-      from public.tiktok_identity_links
-      where normalized_username = lower(regexp_replace(trim(event_row.commenter_username), '^@', ''));
-    if found then
-      select * into account from public.profiles where id = link_row.user_id for update;
-      select nullif(value, '')::uuid into target_auction
-        from public.platform_settings where key = 'tiktok_live_auction_id';
-      if found and account.id is not null and not account.suspended and target_auction is not null then
-        select * into item from public.auctions where id = target_auction for update;
-        if found and item.status = 'open'
-           and parsed_amount > greatest(item.starting_price, item.current_bid) then
-          insert into public.bids(auction_id, bidder_id, bidder_name, amount)
-            values (item.id, account.id, account.display_name, parsed_amount);
-          update public.auctions set current_bid = parsed_amount,
-            highest_bidder_id = account.id, highest_bidder_name = account.display_name,
-            winner_id = null where id = item.id;
-          insert into public.tiktok_bid_requests(event_id, auction_id, amount, status,
-            linked_user_id, reviewed_at, review_note)
-          values (event_row.id, item.id, parsed_amount, 'approved', account.id, now(),
-            'اعتماد تلقائي: حساب TikTok موثق مسبقاً')
-          on conflict (event_id) do nothing;
+    select exists(select 1 from public.tiktok_bid_requests where event_id = event_row.id and status = 'approved')
+      into already_approved;
+    if not already_approved then
+      -- Auto-accept only a TikTok handle already verified and linked by an admin.
+      select * into link_row
+        from public.tiktok_identity_links
+        where normalized_username = lower(regexp_replace(trim(event_row.commenter_username), '^@', ''));
+      if found then
+        select * into account from public.profiles where id = link_row.user_id for update;
+        select nullif(value, '')::uuid into target_auction
+          from public.platform_settings where key = 'tiktok_live_auction_id';
+        if found and account.id is not null and not account.suspended and target_auction is not null then
+          select * into item from public.auctions where id = target_auction for update;
+          if found and item.status = 'open'
+             and parsed_amount > greatest(item.starting_price, item.current_bid) then
+            insert into public.bids(auction_id, bidder_id, bidder_name, amount)
+              values (item.id, account.id, account.display_name, parsed_amount);
+            update public.auctions set current_bid = parsed_amount,
+              highest_bidder_id = account.id, highest_bidder_name = account.display_name,
+              winner_id = null where id = item.id;
+            insert into public.tiktok_bid_requests(event_id, auction_id, amount, status,
+              linked_user_id, reviewed_at, review_note)
+            values (event_row.id, item.id, parsed_amount, 'approved', account.id, now(),
+              'اعتماد تلقائي: حساب TikTok موثق مسبقاً')
+            on conflict (event_id) do update set
+              auction_id = excluded.auction_id, amount = excluded.amount, status = 'approved',
+              linked_user_id = excluded.linked_user_id, reviewed_at = excluded.reviewed_at,
+              review_note = excluded.review_note;
+          else
+            insert into public.tiktok_bid_requests(event_id, amount)
+            values (event_row.id, parsed_amount) on conflict (event_id) do nothing;
+          end if;
         else
           insert into public.tiktok_bid_requests(event_id, amount)
           values (event_row.id, parsed_amount) on conflict (event_id) do nothing;
@@ -181,9 +192,6 @@ begin
         insert into public.tiktok_bid_requests(event_id, amount)
         values (event_row.id, parsed_amount) on conflict (event_id) do nothing;
       end if;
-    else
-      insert into public.tiktok_bid_requests(event_id, amount)
-      values (event_row.id, parsed_amount) on conflict (event_id) do nothing;
     end if;
   end if;
 
