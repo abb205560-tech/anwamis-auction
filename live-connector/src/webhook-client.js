@@ -31,14 +31,18 @@ export function makeProviderEventId({ roomId, msgId, userId, username, comment, 
 }
 
 export function serializeComment(data) {
-  const comment = typeof data?.comment === 'string' ? data.comment.trim() : '';
-  const username = typeof data?.user?.uniqueId === 'string' ? data.user.uniqueId.trim().replace(/^@/, '') : '';
+  // v2.5.0 emits modern protobuf fields: content + user.displayId.
+  // Keep legacy aliases too, so older payloads remain supported.
+  const rawComment = data?.content ?? data?.comment;
+  const comment = typeof rawComment === 'string' ? rawComment.trim() : '';
+  const rawUsername = data?.user?.displayId ?? data?.user?.uniqueId;
+  const username = typeof rawUsername === 'string' ? rawUsername.trim().replace(/^@/, '') : '';
   if (!comment || !username) return null;
 
-  const roomId = String(data.roomId || data.room_id || '');
-  const messageId = data.msgId ?? data.messageId ?? data.common?.msgId ?? null;
+  const roomId = String(data.roomId || data.room_id || data.common?.roomId || '');
+  const messageId = data.msgId ?? data.messageId ?? data.common?.msgId ?? data.common?.msg_id ?? null;
   const userId = data.user?.userId ?? data.user?.id ?? null;
-  const timestamp = data.timestamp ?? data.createTime ?? null;
+  const timestamp = data.timestamp ?? data.createTime ?? data.common?.createTime ?? null;
   const avatarCandidate = data.user?.avatarThumb?.urlList?.[0]
     ?? data.user?.profilePicture?.url
     ?? data.user?.avatarUrl
