@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#10100e">
+  <title>تعليقات TikTok LIVE | مزاد النواميس</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root{color-scheme:dark;--bg:#10100e;--panel:#1d1c18;--gold:#e1c47f;--line:#665333;--text:#f4ead2;--muted:#aaa;--green:#123b2b}
+    *{box-sizing:border-box}body{margin:0;padding:16px;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+    main{max-width:780px;margin:auto}header{text-align:center;padding:18px}h1,h2,.price{color:var(--gold)}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}
+    .price{text-align:center;font-size:32px;font-weight:bold}.muted{color:var(--muted)}
+    #comments{display:grid;gap:10px}.comment{display:grid;grid-template-columns:42px 1fr;gap:12px;align-items:start;padding:12px;border-bottom:1px solid #403827}
+    .avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#333}.fallback{display:grid;place-items:center}
+    .name{font-weight:bold;color:var(--gold)}.text{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:5px}.meta{font-size:12px;color:var(--muted);margin-top:5px}
+    .candidate{color:#d9bd7a}a{color:var(--gold)}
+  </style>
+</head>
+<body>
+<main>
+  <header><div style="font-size:36px">♛</div><h1>مزاد النواميس الإلكتروني</h1><p class="muted">تعليقات البث العام لـ TikTok LIVE</p></header>
+  <section class="card" aria-live="polite">
+    <h2 id="auctionTitle">المزاد الحالي</h2>
+    <div class="muted" style="text-align:center">أعلى سوم مسجل</div>
+    <div id="highestBid" class="price">— ر.س</div>
+    <div id="highestBidder" class="muted" style="text-align:center"></div>
+  </section>
+  <section class="card">
+    <h2>التعليقات الواردة</h2>
+    <p id="status" class="muted" role="status">جارٍ الاتصال بالتحديثات…</p>
+    <div id="comments" aria-live="polite"></div>
+    <p id="empty" class="muted">لا توجد تعليقات محفوظة حتى الآن.</p>
+  </section>
+  <p class="muted">تظهر التعليقات من البث بعد استقبالها. المبالغ المحتملة ليست سومات معتمدة؛ اعتماد السومة يتطلب مراجعة المدير وربط هوية المشارك.</p>
+  <p><a href="/">العودة إلى المزاد</a> · <a href="/tiktok-live.html">لوحة مراجعة المدير</a></p>
+</main>
+<script>
+(() => {
+  'use strict';
+  const SUPABASE_URL = 'https://wjpxcttpldxxddaeitqw.supabase.co';
+  // Public publishable key only. Never put a service_role key in browser code.
+  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_SyJ8SuraGFlx0nycyAf8Xg_3Y-87Vhn';
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  const $ = (id) => document.getElementById(id);
+  const seen = new Set();
+  const arabicIndic = '٠١٢٣٤٥٦٧٨٩';
+  const persian = '۰۱۲۳۴۵۶۷۸۹';
+
+  function amountCandidate(text) {
+    const normalized = text.replace(/[٠-٩]/g, (digit) => String(arabicIndic.indexOf(digit)))
+      .replace(/[۰-۹]/g, (digit) => String(persian.indexOf(digit)))
+      .replace(/[٬,]/g, '').replace(/٫/g, '.');
+    const matches = [...normalized.matchAll(/(?:^|[^\p{L}\p{N}])(\d{2,12}(?:\.\d{1,2})?)(?=$|[^\p{L}\p{N}])/gu)];
+    if (matches.length !== 1) return null;
+    const amount = Number(matches[0][1]);
+    return Number.isFinite(amount) && amount > 0 && amount <= 999999999999.99 ? amount : null;
+  }
+
+  function renderComment(row, prepend = true) {
+    if (!row?.event_id || seen.has(row.event_id)) return;
+    seen.add(row.event_id);
+    const item = document.createElement('article');
+    item.className = 'comment';
+    if (row.commenter_avatar_url && /^https:\/\//i.test(row.commenter_avatar_url)) {
+      const image = document.createElement('img');
+      image.className = 'avatar'; image.loading = 'lazy'; image.referrerPolicy = 'no-referrer';
+      image.alt = ''; image.src = row.commenter_avatar_url;
+      item.appendChild(image);
+    } else {
+      const fallback = document.createElement('span');
+      fallback.className = 'avatar fallback'; fallback.setAttribute('aria-hidden', 'true'); fallback.textContent = '♙';
+      item.appendChild(fallback);
+    }
+    const content = document.createElement('div');
+    const name = document.createElement('div'); name.className = 'name'; name.textContent = `@${row.commenter_username || 'TikTok'}`;
+    const text = document.createElement('div'); text.className = 'text'; text.textContent = row.comment_text || '';
+    content.append(name, text);
+    const amount = amountCandidate(row.comment_text || '');
+    if (amount !== null) {
+      const badge = document.createElement('div'); badge.className = 'meta candidate';
+      badge.textContent = `مبلغ محتمل: ${amount.toLocaleString('ar-SA')} ر.س — بانتظار مراجعة المدير`;
+      content.appendChild(badge);
+    }
+    const time = document.createElement('div'); time.className = 'meta';
+    const parsedDate = new Date(row.received_at);
+    time.textContent = Number.isNaN(parsedDate.getTime()) ? '' : parsedDate.toLocaleString('ar-SA');
+    content.appendChild(time); item.appendChild(content);
+    if (prepend) $('comments').prepend(item); else $('comments').appendChild(item);
+    $('empty').hidden = true;
+    while ($('comments').children.length > 100) $('comments').lastElementChild.remove();
+  }
+
+  async function loadComments() {
+    const { data, error } = await db.from('tiktok_live_public_comments')
+      .select('event_id,commenter_username,commenter_avatar_url,comment_text,received_at')
+      .order('received_at', { ascending: false }).limit(100);
+    if (error) {
+      $('status').textContent = 'تعذر تحميل التعليقات. تأكد من تطبيق migration 006 وإعداد صلاحيات Supabase.';
+      console.error('Public TikTok comments query failed', error.code);
+      return;
+    }
+    for (const row of [...(data || [])].reverse()) renderComment(row, false);
+  }
+
+  async function loadAuction() {
+    const { data, error } = await db.from('auctions').select('id,title,current_bid,highest_bidder_name,status')
+      .neq('status', 'draft').order('created_at', { ascending: false }).limit(1).maybeSingle();
+    if (error) { console.error('Auction query failed', error.code); return; }
+    if (!data) { $('auctionTitle').textContent = 'لا يوجد مزاد منشور'; $('highestBid').textContent = '— ر.س'; return; }
+    $('auctionTitle').textContent = data.title;
+    $('highestBid').textContent = `${Number(data.current_bid || 0).toLocaleString('ar-SA')} ر.س`;
+    $('highestBidder').textContent = data.highest_bidder_name || '';
+  }
+
+  const commentsChannel = db.channel('public-tiktok-live-comments')
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'tiktok_live_public_comments' }, ({ new: row }) => renderComment(row))
+    .subscribe((state) => {
+      $('status').textContent = state === 'SUBSCRIBED' ? 'متصل — ستظهر التعليقات الجديدة فور حفظها.' : `حالة الاتصال: ${state}`;
+    });
+  const auctionChannel = db.channel('public-live-auction')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'auctions' }, loadAuction)
+    .subscribe();
+  void commentsChannel; void auctionChannel;
+  void loadComments(); void loadAuction();
+})();
+</script>
+</body>
+</html>
