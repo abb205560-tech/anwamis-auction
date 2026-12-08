@@ -33,6 +33,10 @@ jobs:
         working-directory: live-connector
         run: npm install --omit=dev --no-audit --no-fund
 
+      - name: اختبار تحليل التعليقات والتوقيع
+        working-directory: live-connector
+        run: npm test
+
       - name: تشغيل استقبال التعليقات
         working-directory: live-connector
         env:
