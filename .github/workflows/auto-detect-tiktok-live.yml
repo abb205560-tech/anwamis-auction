@@ -45,10 +45,10 @@ jobs:
             console.log(`BROADCAST_LIVE=${live ? 'true' : 'false'}`);
             if (live) {
               await import('node:fs').then(({ appendFileSync }) =>
-                appendFileSync(process.env.GITHUB_OUTPUT, 'live=true\\n'));
+                appendFileSync(process.env.GITHUB_OUTPUT, 'live=true\n'));
             } else {
               await import('node:fs').then(({ appendFileSync }) =>
-                appendFileSync(process.env.GITHUB_OUTPUT, 'live=false\\n'));
+                appendFileSync(process.env.GITHUB_OUTPUT, 'live=false\n'));
             }
           } catch (error) {
             console.error('تعذر التحقق من حالة البث:', error.message);
