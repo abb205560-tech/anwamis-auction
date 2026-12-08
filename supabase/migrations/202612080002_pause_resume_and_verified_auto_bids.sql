@@ -2,12 +2,21 @@
 alter table public.auctions
   add column if not exists paused_remaining_seconds integer;
 
-create or replace function public.set_auction_pause_resume_timer()
+create or replace function public.set_auction_two_minute_timer()
 returns trigger
 language plpgsql
 set search_path = ''
 as $$
 begin
+  if tg_op = 'INSERT' then
+    if new.status = 'open' then
+      new.ends_at := coalesce(new.ends_at, now() + interval '2 minutes');
+    else
+      new.ends_at := null;
+    end if;
+    return new;
+  end if;
+
   if old.status = 'open' and new.status = 'paused' then
     new.paused_remaining_seconds := greatest(
       0,
@@ -20,16 +29,18 @@ begin
   elsif new.status in ('ended', 'draft') then
     new.ends_at := null;
     new.paused_remaining_seconds := null;
+  elsif new.status = 'open' and new.ends_at is null then
+    new.ends_at := now() + interval '2 minutes';
   end if;
   return new;
 end;
 $$;
 
-drop trigger if exists auctions_two_minute_timer on public.auctions;
 drop trigger if exists auctions_pause_resume_timer on public.auctions;
-create trigger auctions_pause_resume_timer
-before update of status on public.auctions
-for each row execute function public.set_auction_pause_resume_timer();
+drop trigger if exists auctions_two_minute_timer on public.auctions;
+create trigger auctions_two_minute_timer
+before insert or update of status on public.auctions
+for each row execute function public.set_auction_two_minute_timer();
 
 -- Preserve the existing insert-time two-minute timer behavior.
 drop trigger if exists auctions_two_minute_timer on public.auctions;
