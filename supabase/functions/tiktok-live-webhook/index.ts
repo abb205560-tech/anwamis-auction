@@ -135,6 +135,7 @@ Deno.serve(async (request: Request) => {
   const providerEventId = eventIdValue.trim();
   const username = usernameValue.trim().replace(/^@/, '');
   const comment = commentValue.trim();
+  const displayName = typeof payload.display_name === 'string' ? payload.display_name.trim().slice(0, 80) : '';
   if (!providerEventId || providerEventId.length > 256 || !username || username.length > 100 || !comment || comment.length > 2000) {
     return respond({ error: 'Required fields are empty or exceed their allowed lengths' }, 400);
   }
@@ -180,6 +181,15 @@ Deno.serve(async (request: Request) => {
     if (!isObject(data) || typeof data.event_id !== 'string' || typeof data.duplicate !== 'boolean') {
       console.error('Atomic event ingestion returned an unexpected result');
       return respond({ error: 'Unexpected ingestion response' }, 500);
+    }
+
+    if (displayName) {
+      const { error: nameError } = await db.from('tiktok_live_events')
+        .update({ commenter_display_name: displayName }).eq('id', data.event_id);
+      if (nameError) {
+        console.error('Could not save TikTok display name', nameError.code);
+        return respond({ error: 'Comment saved but display name update failed; retry is safe' }, 503);
+      }
     }
 
     return respond({
