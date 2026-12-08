@@ -1,0 +1,52 @@
+name: تشغيل موصل TikTok LIVE (مجاني)
+
+on:
+  workflow_dispatch:
+    inputs:
+      tiktok_username:
+        description: "اسم حساب تيك توك بدون @"
+        required: true
+        default: "al_nawamis"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nawamis-tiktok-live-connector
+  cancel-in-progress: true
+
+jobs:
+  connector:
+    name: استقبال تعليقات البث
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - name: جلب ملفات المشروع
+        uses: actions/checkout@v4
+
+      - name: إعداد Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: تثبيت موصل تيك توك
+        working-directory: live-connector
+        run: npm install --omit=dev --no-audit --no-fund
+
+      - name: تشغيل استقبال التعليقات
+        working-directory: live-connector
+        env:
+          TIKTOK_USERNAME: ${{ inputs.tiktok_username }}
+          SUPABASE_WEBHOOK_URL: ${{ secrets.SUPABASE_WEBHOOK_URL }}
+          TIKTOK_WEBHOOK_SECRET: ${{ secrets.TIKTOK_WEBHOOK_SECRET }}
+          PORT: "8080"
+        run: |
+          if [ -z "$SUPABASE_WEBHOOK_URL" ]; then
+            echo "::error::أضف GitHub Actions secret باسم SUPABASE_WEBHOOK_URL"
+            exit 1
+          fi
+          if [ -z "$TIKTOK_WEBHOOK_SECRET" ]; then
+            echo "::error::أضف GitHub Actions secret باسم TIKTOK_WEBHOOK_SECRET"
+            exit 1
+          fi
+          npm start
