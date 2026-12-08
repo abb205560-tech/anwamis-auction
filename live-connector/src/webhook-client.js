@@ -37,6 +37,8 @@ export function serializeComment(data) {
   const comment = typeof rawComment === 'string' ? rawComment.trim() : '';
   const rawUsername = data?.user?.displayId ?? data?.user?.uniqueId;
   const username = typeof rawUsername === 'string' ? rawUsername.trim().replace(/^@/, '') : '';
+  const rawDisplayName = data?.user?.nickname ?? data?.user?.nickName ?? data?.user?.displayName ?? data?.user?.profile?.nickname;
+  const display_name = typeof rawDisplayName === 'string' ? rawDisplayName.trim().slice(0, 80) : '';
   if (!comment || !username) return null;
 
   const roomId = String(data.roomId || data.room_id || data.common?.roomId || '');
@@ -60,6 +62,7 @@ export function serializeComment(data) {
     live_id: roomId || null,
     commenter_id: userId === null ? null : String(userId),
     username,
+    display_name,
     avatar_url: avatarUrl,
     comment,
     bid_amount_candidate: extractBidAmount(comment),
