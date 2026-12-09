@@ -1,7 +1,7 @@
 import 'dotenv/config';
 import { createServer } from 'node:http';
 import { ControlEvent, TikTokLiveConnection, WebcastEvent } from 'tiktok-live-connector';
-import { serializeComment, signWebhookBody } from './webhook-client.js';
+import { serializeComment, serializeSubscription, signWebhookBody } from './webhook-client.js';
 
 const username = (process.env.TIKTOK_USERNAME || 'al_nawamis').replace(/^@/, '').trim();
 const webhookUrl = process.env.SUPABASE_WEBHOOK_URL;
@@ -50,6 +50,7 @@ async function sendToWebhook(event) {
     username: event.username,
     display_name: event.display_name,
     avatar_url: event.avatar_url,
+    event_type: event.event_type || 'comment',
     comment: event.comment,
   });
   const signature = signWebhookBody(rawBody, webhookSecret);
@@ -111,6 +112,16 @@ async function runConnector() {
       // Let the loop perform one controlled reconnect rather than piling up sockets.
       closeConnection();
     });
+    connection.on(WebcastEvent.SUB_NOTIFY, (data) => {
+      const event = serializeSubscription(data);
+      if (!event) return;
+      console.log(`TikTok LIVE subscription notification from @${event.username}`);
+      void sendToWebhook(event).catch((error) => {
+        health.lastError = cleanError(error);
+        console.error(`Subscription webhook delivery failed: ${health.lastError}`);
+      });
+    });
+
     connection.on(WebcastEvent.CHAT, (data) => {
       const event = serializeComment(data);
       if (!event) return;
