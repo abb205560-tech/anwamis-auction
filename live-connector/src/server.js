@@ -64,7 +64,10 @@ async function sendToWebhook(event) {
         body: rawBody,
         signal: AbortSignal.timeout(12000),
       });
-      if (response.ok) return;
+      if (response.ok) {
+        if (event.event_type !== 'subscription') console.log('Supabase accepted LIVE comment event.');
+        return;
+      }
       const retryable = response.status === 429 || response.status >= 500;
       if (!retryable) {
         const body = (await response.text()).slice(0, 200);
@@ -123,8 +126,13 @@ async function runConnector() {
     });
 
     connection.on(WebcastEvent.CHAT, (data) => {
+      console.log('TikTok CHAT event received.');
       const event = serializeComment(data);
-      if (!event) return;
+      if (!event) {
+        console.warn('TikTok CHAT payload could not be parsed; comment not forwarded.');
+        return;
+      }
+      console.log(`Parsed LIVE comment from @${event.username}; forwarding to Supabase.`);
       health.lastCommentAt = new Date().toISOString();
       if (event.bid_amount_candidate !== null) {
         console.log(`Amount-like LIVE comment received from @${event.username}; awaiting DB/admin review.`);
