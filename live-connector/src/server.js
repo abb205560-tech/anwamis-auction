@@ -97,6 +97,10 @@ async function runConnector() {
     const closed = new Promise((resolve) => { closeConnection = resolve; });
     let connectedAt = 0;
 
+    connection.on(ControlEvent.DECODED_DATA, (type) => {
+      console.log(`TikTok decoded event: ${String(type).slice(0, 100)}`);
+    });
+
     connection.on(ControlEvent.CONNECTED, (state) => {
       health.state = 'connected';
       health.roomId = String(state?.roomId || '') || null;
