@@ -56,6 +56,65 @@
 .crest-ornament{font-size:13px;color:#d7b46c;letter-spacing:3px}
 .brand-crest small{font-size:9px;letter-spacing:3px;color:#d4c29b}
 @media(max-width:620px){.nawamis-header{min-height:112px;padding:12px 112px 12px 0!important;align-items:flex-start;text-align:right}.brand-crest{left:0;top:9px;width:100px;height:82px}.crest-crown{font-size:17px;line-height:18px}.brand-crest strong{font-size:16px;line-height:20px}.crest-ornament{font-size:9px}.brand-crest small{font-size:7px;letter-spacing:1px}.nawamis-header h1{font-size:clamp(18px,5vw,25px);line-height:1.3}.nawamis-header>.muted{font-size:11px}}
+
+/* Nawamis premium full-site theme */
+:root{--bg:#041411;--panel:#071e1a;--panel2:#092720;--line:#1a5548;--gold:#c9a45b;--gold2:#f2d18a;--text:#f3f0e6;--muted:#9eafa7}
+html{background:#03100e}
+body{min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#174438 0%,#071b17 42%,#020b0a 100%);color:var(--text)}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.16;background:radial-gradient(circle at 12% 18%,#c9a45b 0 1px,transparent 2px),radial-gradient(circle at 84% 72%,#c9a45b 0 1px,transparent 2px);background-size:180px 180px,230px 230px}
+.wrap{width:min(1500px,calc(100% - 34px));padding-bottom:30px}
+.nawamis-header{min-height:154px;margin-bottom:12px;border-bottom:1px solid #a984454d;background:linear-gradient(180deg,#061a17aa,transparent);padding-top:26px!important}
+.nawamis-header h1{font-size:clamp(27px,3vw,42px);font-weight:900;letter-spacing:.3px;text-shadow:0 3px 22px #d7ad5b33}
+.nawamis-header>.muted{font-size:14px;letter-spacing:.5px;color:#b5c3bb}
+.brand-crest{width:190px;height:128px;left:8px;top:10px;background:linear-gradient(145deg,#123b30,#061a16 60%,#0d2d24);filter:drop-shadow(0 0 15px #c9a45b66)}
+.nawamis-motion{border-color:#a9844577;background:linear-gradient(100deg,#061a17,#12372d 50%,#061a17);box-shadow:0 10px 32px #0007,0 0 20px #c9a45b10;margin:0 auto 18px}
+.card{background:linear-gradient(145deg,#0b2923f5,#061713f7 72%);border:1px solid #b18b4a77;border-radius:16px;padding:19px;box-shadow:0 14px 34px #0007,inset 0 1px #ffffff09}
+.card h2,.card h3{color:#f0d18c;text-shadow:0 2px 14px #c9a45b22}
+h1,h2,h3{color:var(--gold2)}
+.muted{color:#a7b8af}
+.btn,button.btn{border-radius:10px;border:1px solid #b28b4d;background:linear-gradient(135deg,#c59b4e,#f0d28c);color:#17211b;font-weight:800;box-shadow:0 5px 15px #0004;transition:transform .18s ease,filter .18s ease}
+.btn:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.btn.secondary{background:linear-gradient(135deg,#123a30,#0a211c);border-color:#397866;color:#e4eee7}
+.btn.danger{background:linear-gradient(135deg,#682c26,#a64a3d);border-color:#c56e5c;color:#fff}
+.btn.pause{background:linear-gradient(135deg,#51442b,#78613a);color:#fff}
+.btn.resume{background:linear-gradient(135deg,#126348,#239879);color:#fff}
+input,textarea,select{background:#031512!important;border:1px solid #285849!important;color:#f4f0e5!important;border-radius:9px!important}
+input:focus,textarea:focus,select:focus{outline:1px solid #d6b46e!important;box-shadow:0 0 0 3px #d6b46e20}
+.live-dashboard{grid-template-columns:minmax(310px,.82fr) minmax(0,1.7fr);gap:16px;margin:18px 0}
+.live-dashboard>.auction{border-color:#c8a45c;background:radial-gradient(ellipse at 80% 0%,#c29a4a26,transparent 55%),linear-gradient(145deg,#0d3027,#041512 76%);box-shadow:0 16px 42px #0008,0 0 24px #d1ad5b0d;padding:24px;gap:13px}
+.auction .muted:first-child{color:#e4c57e;font-size:14px;font-weight:800;letter-spacing:.5px}
+.auction h2{font-size:clamp(23px,2.5vw,34px);line-height:1.35}
+.auction #currentBid{color:#f5cf7d;text-shadow:0 0 24px #e0b65b44;font-variant-numeric:tabular-nums}
+.auction #bidder{color:#e6e9dd;font-size:15px;font-weight:700}
+.auction .timer-box{background:linear-gradient(145deg,#061b17,#0d3027);border:1px solid #377665;border-radius:13px;box-shadow:inset 0 1px #fff1}
+.auction .timer-box strong{color:#f5d895;font-size:30px}
+.auction .status{border:1px solid #397866;background:#0b392c;color:#a9e1c4;border-radius:30px;padding:5px 12px}
+.bidder-action-row #finishAuctionBtn{background:linear-gradient(135deg,#b88a3e,#f4d38b);color:#20180b;border:1px solid #f2d18a;box-shadow:0 4px 18px #d3a84b33}
+.live-panels{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.live-dashboard .live-panel{background:linear-gradient(150deg,#092720,#041512);border-color:#286454;max-height:540px;min-height:360px;border-radius:15px}
+.live-panel h2{font-size:19px}
+.live-panel .status{background:#0e392d;color:#a8e2c5;border:1px solid #286b54;border-radius:30px}
+.live-panel .record{border-bottom:1px solid #ffffff12;padding:13px 10px}
+.live-panel #liveComments .record strong{color:#f1d18b}
+#liveBidRequests,#liveComments,#bidsList,#auctionsList{scrollbar-color:#9a7841 #061a16;scrollbar-width:thin}
+.plate-card{width:min(440px,100%);margin:0 auto 16px 0;padding:10px;border:1px solid #8e7040;border-radius:13px;background:linear-gradient(145deg,#0b2923,#041512);box-shadow:0 8px 24px #0005}
+.plate-inputs label{color:#d9c18b;font-size:11px}
+.plate-inputs input{padding:7px 8px;font-size:12px}
+.grid{grid-template-columns:minmax(0,1.2fr) minmax(300px,.8fr);gap:16px}
+.grid>.stack>.card,.grid>aside>.card{background:linear-gradient(145deg,#0b2923,#061713);border-color:#28604f}
+.grid .row h2{margin:0}
+.stats>div{background:#061a16;border:1px solid #2c6655;border-radius:11px;padding:10px}
+.stats strong{color:#f2d18a}
+.live-admin-actions{background:#08271f;border:1px solid #316c57;border-radius:12px;padding:10px}
+#authBox,#resetBox{background:linear-gradient(145deg,#0b2923,#061713);border-color:#b18b4a88}
+.tabs button{background:#061a16;color:#b7c8be;border-color:#326353}
+.tabs button.active{background:linear-gradient(135deg,#b98f48,#f0d28c);color:#17211b;border-color:#e2c47e}
+.row{gap:10px}
+#app>.row{padding:10px 4px;border-bottom:1px solid #a9844533;margin-bottom:10px}
+#app>.row #welcome{color:#d9c58e}
+@media(max-width:1000px){.live-dashboard{grid-template-columns:1fr}.live-panels{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:1fr}}
+@media(max-width:680px){.wrap{width:calc(100% - 18px)}.nawamis-header{min-height:120px;padding:12px 112px 12px 0!important}.brand-crest{width:100px;height:82px;top:8px}.live-panels{grid-template-columns:1fr}.live-dashboard>.auction{padding:17px}.live-dashboard .live-panel{min-height:240px;max-height:360px}.plate-card{margin:0 auto 14px;width:100%}.card{padding:14px}}
+@media(prefers-reduced-motion:reduce){.btn,.btn:hover{transition:none;transform:none}}
 </style></head>
 <body><div id="subscriptionToast" class="subscription-toast" role="status" aria-live="polite"><span class="sub-crown">♛</span><strong id="subscriptionToastName"></strong><small>انضم إلى أهل النواميس</small></div>
 <div class="wrap"><header class="nawamis-header"><div class="brand-crest" aria-label="شعار النواميس"><span class="crest-crown">♛</span><strong>النواميس</strong><span class="crest-ornament">✦  ⚔  ✦</span><small>مزاد النخبة</small></div><h1>مزاد النواميس الإلكتروني</h1><div class="muted">السوم لأهل السوم.. والناموس لأهله</div></header>
