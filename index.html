@@ -130,8 +130,8 @@ input:focus,textarea:focus,select:focus{outline:1px solid #d6b46e!important;box-
 .live-dashboard>.auction #bidder{font-size:15px;font-weight:800}
 .live-dashboard>.auction #auctionStatus{align-self:flex-start}
 .live-dashboard>.auction #createdAt,.live-dashboard>.auction #winner{font-size:11px}
-.live-panels>.live-panel:first-of-type{grid-area:right;align-self:start;margin-top:620px;max-height:370px;min-height:230px}
-.live-panels>.live-panel:last-of-type{grid-area:center;max-height:350px;min-height:260px;margin:0}
+.live-panels>.live-panel:nth-of-type(2){grid-area:right;align-self:start;margin-top:620px;max-height:370px;min-height:230px}
+.live-panels>.live-panel:nth-of-type(3){grid-area:center;max-height:350px;min-height:260px;margin:0}
 .nawamis-stage{grid-area:center;position:relative;min-width:0;height:clamp(280px,30vw,425px);overflow:hidden;border:1px solid #a77f42;border-radius:14px;background:radial-gradient(ellipse at 65% 30%,#98643a55,transparent 34%),linear-gradient(120deg,#020a09 0%,#09241e 45%,#030b0a 100%);box-shadow:0 15px 38px #0008,inset 0 0 45px #0008}
 .nawamis-stage:before{content:"";position:absolute;inset:0;background:linear-gradient(145deg,transparent 35%,#d2a45417 36%,transparent 37%),radial-gradient(ellipse at 50% 110%,#bb854044,transparent 55%);pointer-events:none}
 .stage-live{position:absolute;z-index:2;top:12px;left:13px;padding:5px 11px;border-radius:30px;background:#4c0808;color:#fff;font-size:12px;font-weight:800}
@@ -155,7 +155,7 @@ input:focus,textarea:focus,select:focus{outline:1px solid #d6b46e!important;box-
 #adminPanel{max-height:none}
 #auctionsList .record,#auctionsList>div{border-bottom:1px solid #ffffff14;padding:11px 7px}
 #auctionsList .record strong{color:#f1d18b}
-@media(max-width:1100px){#app{grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);grid-template-areas:"top top" "left right" "center center" "bottom bottom";} .live-panels>.live-panel:first-of-type{margin-top:0;grid-area:right}.live-panels>.live-panel:last-of-type{grid-area:center}.nawamis-stage{grid-area:center}.grid>.stack>section.card:nth-child(2){grid-area:left}.grid>.stack>section.card:nth-child(3){grid-area:left;margin-top:520px}.live-dashboard>.auction{grid-area:right}.plate-card{margin-top:0;grid-area:bottom}}
+@media(max-width:1100px){#app{grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);grid-template-areas:"top top" "left right" "center center" "bottom bottom";} .live-panels>.live-panel:nth-of-type(2){margin-top:0;grid-area:right}.live-panels>.live-panel:nth-of-type(3){grid-area:center}.nawamis-stage{grid-area:center}.grid>.stack>section.card:nth-child(2){grid-area:left}.grid>.stack>section.card:nth-child(3){grid-area:left;margin-top:520px}.live-dashboard>.auction{grid-area:right}.plate-card{margin-top:0;grid-area:bottom}}
 @media(max-width:700px){#app{display:flex;flex-direction:column}#app>.row,.nawamis-stage,.live-dashboard>.auction,.live-panels>.live-panel,.grid>.stack>section.card,.grid>aside.stack>#adminPanel,.plate-card{width:100%;max-width:none;min-width:0;margin:0 0 12px} .live-dashboard>.auction{display:flex;text-align:right}.live-dashboard>.auction .timer-box{width:100%}.nawamis-stage{height:260px}.stage-plate{width:84%;min-height:130px}.stage-plate span{font-size:34px}.stage-plate strong{font-size:54px}.live-dashboard .live-panel{max-height:340px}.grid>.stack>section.card:nth-child(3){margin-top:0}}
 </style></head>
 <body><div id="subscriptionToast" class="subscription-toast" role="status" aria-live="polite"><span class="sub-crown">♛</span><strong id="subscriptionToastName"></strong><small>انضم إلى أهل النواميس</small></div>
