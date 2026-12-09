@@ -129,24 +129,35 @@ async function runConnector() {
       });
     });
 
-    connection.on(WebcastEvent.CHAT, (data) => {
-      console.log('TikTok CHAT event received.');
+    const forwardChatEvent = (data, source) => {
       const event = serializeComment(data);
       if (!event) {
-        console.warn('TikTok CHAT payload could not be parsed; comment not forwarded.');
+        console.warn(`TikTok ${source} comment payload could not be parsed.`);
         return;
       }
-      console.log(`Parsed LIVE comment from @${event.username}; forwarding to Supabase.`);
       health.lastCommentAt = new Date().toISOString();
+      console.log(`Parsed LIVE comment from @${event.username} via ${source}; forwarding to Supabase.`);
       if (event.bid_amount_candidate !== null) {
         console.log(`Amount-like LIVE comment received from @${event.username}; awaiting DB/admin review.`);
       }
-      // Forward every actual comment so the admin inbox can display ordinary chat too.
-      // DB uniqueness on provider_event_id protects reconnect/replay duplicates.
       void sendToWebhook(event).catch((error) => {
         health.lastError = cleanError(error);
         console.error(`Webhook delivery failed: ${health.lastError}`);
       });
+    };
+
+    // Standard named event.
+    connection.on(WebcastEvent.CHAT, (data) => {
+      console.log('TikTok CHAT event received.');
+      forwardChatEvent(data, 'CHAT');
+    });
+
+    // Fallback: some connector builds expose the decoded protobuf wrapper before
+    // dispatching named events. Its actual message is inside decoded.data.
+    connection.on(ControlEvent.DECODED_DATA, (method, decoded) => {
+      if (method !== 'WebcastChatMessage') return;
+      console.log('TikTok decoded WebcastChatMessage received.');
+      forwardChatEvent(decoded?.data ?? decoded, 'DECODED_DATA');
     });
 
     try {
