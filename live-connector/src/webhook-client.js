@@ -37,7 +37,7 @@ export function serializeComment(data) {
   const comment = typeof rawComment === 'string' ? rawComment.trim() : '';
   const rawUsername = data?.user?.displayId ?? data?.user?.uniqueId;
   const username = typeof rawUsername === 'string' ? rawUsername.trim().replace(/^@/, '') : '';
-  const rawDisplayName = data?.user?.nickname ?? data?.user?.nickName ?? data?.user?.displayName ?? data?.user?.profile?.nickname;
+  const rawDisplayName = data?.user?.nickname ?? data?.user?.nickName ?? data?.user?.displayName ?? data?.user?.profile?.nickname ?? data?.user?.profile?.displayName ?? data?.user?.profile?.name ?? data?.userInfo?.nickname ?? data?.userInfo?.nickName ?? data?.userInfo?.displayName ?? data?.nickname ?? data?.displayName;
   const display_name = typeof rawDisplayName === 'string' ? rawDisplayName.trim().slice(0, 80) : '';
   if (!comment || !username) return null;
 
