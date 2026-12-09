@@ -75,6 +75,9 @@ export function signWebhookBody(rawBody, secret) {
 
 // Only SUB_NOTIFY messages with TikTok's SUB_SUCCESS message type are treated as new subscriptions.
 export function serializeSubscription(data) {
+  // TikTok SUB_NOTIFY uses messageType 0 for a successful subscription;
+  // ignore other notification types (for example, renewals/other notices).
+  if (data?.messageType !== 0) return null;
   const user = data?.user ?? data?.subscriber ?? {};
   const rawUsername = user?.displayId ?? user?.uniqueId ?? user?.unique_id;
   const username = typeof rawUsername === 'string' ? rawUsername.trim().replace(/^@/, '') : '';
