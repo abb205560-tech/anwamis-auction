@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { extractBidAmount, makeProviderEventId, serializeComment, signWebhookBody } from './webhook-client.js';
+import { extractBidAmount, makeProviderEventId, serializeComment, serializeSubscription, signWebhookBody } from './webhook-client.js';
 
 test('parses plain ASCII and English currency comments', () => {
   assert.equal(extractBidAmount('5000'), 5000);
@@ -38,4 +38,19 @@ test('serializes a connector chat event without credentials', () => {
 test('signs the exact JSON request body with expected HMAC header format', () => {
   const signature = signWebhookBody('{"comment":"5000"}', 'a'.repeat(32));
   assert.match(signature, /^sha256=[a-f0-9]{64}$/);
+});
+
+
+test('serializes only successful TikTok subscription notifications', () => {
+  const result = serializeSubscription({
+    common: { roomId: 'room-1', msgId: 'sub-1' },
+    messageType: 0,
+    user: { uniqueId: 'newmember', nickname: 'عضو جديد', userId: 'user-9' },
+    subMonth: 1,
+  });
+  assert.equal(result.event_type, 'subscription');
+  assert.equal(result.username, 'newmember');
+  assert.equal(result.display_name, 'عضو جديد');
+  assert.match(result.provider_event_id, /^ttlc-sub:[a-f0-9]{64}$/);
+  assert.equal(serializeSubscription({ messageType: 1, user: { uniqueId: 'anchor' } }), null);
 });
