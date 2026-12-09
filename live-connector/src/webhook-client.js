@@ -72,3 +72,27 @@ export function serializeComment(data) {
 export function signWebhookBody(rawBody, secret) {
   return `sha256=${createHmac('sha256', secret).update(rawBody, 'utf8').digest('hex')}`;
 }
+
+// Only SUB_NOTIFY messages with TikTok's SUB_SUCCESS message type are treated as new subscriptions.
+export function serializeSubscription(data) {
+  if (Number(data?.messageType) !== 0) return null;
+  const user = data?.user ?? data?.subscriber ?? {};
+  const rawUsername = user?.displayId ?? user?.uniqueId ?? user?.unique_id;
+  const username = typeof rawUsername === 'string' ? rawUsername.trim().replace(/^@/, '') : '';
+  const rawDisplayName = user?.nickname ?? user?.nickName ?? user?.displayName ?? user?.profile?.nickname ?? rawUsername;
+  const display_name = typeof rawDisplayName === 'string' ? rawDisplayName.trim().slice(0, 80) : '';
+  if (!username) return null;
+  const roomId = String(data?.common?.roomId ?? data?.roomId ?? data?.room_id ?? '');
+  const messageId = data?.common?.msgId ?? data?.common?.msg_id ?? data?.msgId ?? data?.messageId ?? null;
+  const userId = user?.userId ?? user?.id ?? null;
+  const timestamp = data?.common?.createTime ?? data?.timestamp ?? data?.createTime ?? '';
+  const stablePart = messageId ? `message:${messageId}` : `subscription:${userId || username}:${timestamp}:${data?.subMonth ?? ''}`;
+  const digest = createHash('sha256').update(`${roomId || 'unknown-room'}:${stablePart}`).digest('hex');
+  return {
+    event_type: 'subscription',
+    provider_event_id: `ttlc-sub:${digest}`,
+    live_id: roomId || null,
+    username,
+    display_name: display_name || username,
+  };
+}
