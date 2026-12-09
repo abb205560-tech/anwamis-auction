@@ -128,15 +128,16 @@ Deno.serve(async (request: Request) => {
   const eventIdValue = payload.provider_event_id;
   const usernameValue = payload.username;
   const commentValue = payload.comment;
-  if (typeof eventIdValue !== 'string' || typeof usernameValue !== 'string' || typeof commentValue !== 'string') {
-    return respond({ error: 'provider_event_id, username, and comment must be strings' }, 400);
+  const eventType = payload.event_type === 'subscription' ? 'subscription' : 'comment';
+  if (typeof eventIdValue !== 'string' || typeof usernameValue !== 'string' || (eventType === 'comment' && typeof commentValue !== 'string')) {
+    return respond({ error: 'provider_event_id, username, and comment must be strings for chat events' }, 400);
   }
 
   const providerEventId = eventIdValue.trim();
   const username = usernameValue.trim().replace(/^@/, '');
-  const comment = commentValue.trim();
+  const comment = typeof commentValue === 'string' ? commentValue.trim() : '';
   const displayName = typeof payload.display_name === 'string' ? payload.display_name.trim().slice(0, 80) : '';
-  if (!providerEventId || providerEventId.length > 256 || !username || username.length > 100 || !comment || comment.length > 2000) {
+  if (!providerEventId || providerEventId.length > 256 || !username || username.length > 100 || (eventType === 'comment' && (!comment || comment.length > 2000))) {
     return respond({ error: 'Required fields are empty or exceed their allowed lengths' }, 400);
   }
 
@@ -161,6 +162,25 @@ Deno.serve(async (request: Request) => {
   const db = createClient(supabaseUrl, serviceRoleKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
+
+  if (eventType === 'subscription') {
+    try {
+      const { error } = await db.from('tiktok_live_subscriptions').upsert({
+        provider_event_id: providerEventId,
+        live_id: liveId,
+        subscriber_username: username,
+        subscriber_display_name: displayName || username,
+      }, { onConflict: 'provider_event_id', ignoreDuplicates: true });
+      if (error) {
+        console.error('Subscription event persistence failed', error.code);
+        return respond({ error: 'Could not persist subscription event; retry is safe' }, 503);
+      }
+      return respond({ accepted: true, event_type: 'subscription' });
+    } catch {
+      console.error('Subscription event transport failure');
+      return respond({ error: 'Temporary subscription ingestion failure; retry is safe' }, 503);
+    }
+  }
 
   try {
     const { data, error } = await db.rpc('ingest_tiktok_live_event', {
